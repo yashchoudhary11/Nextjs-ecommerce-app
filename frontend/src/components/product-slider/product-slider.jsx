@@ -124,7 +124,7 @@ export default function ProductSlider({
         className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {products.map((product, index) => {
           const id = product._id || product.id || index;
-          const imageSrc = product?.thumbnail;
+          const imageSrc = product?.thumbnail?.secureUrl;
           const price = Number(product.price || 0);
 
           return (
