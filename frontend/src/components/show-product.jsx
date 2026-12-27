@@ -48,7 +48,7 @@ export function ShowProduct({ initialData }) {
                 id={product._id}
                 title={product.title}
                 brand={product.brand}
-                thumbnail={product?.thumbnail}
+                thumbnail={product?.thumbnail?.secureUrl}
                 description={
                   product?.description?.length > 40
                     ? `${product.description.slice(0, 40)}...`

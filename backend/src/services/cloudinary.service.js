@@ -19,13 +19,34 @@ const uploadOnCloudinary = async (dest, filePath) => {
             flags: "lossy",
         });
 
-        return uploadResult.secure_url;
+        return uploadResult;
 
     } catch (error) {
         console.log("Cloudinary error:", error);
-        return null; 
+        return null;
+    }
+};
+
+// DELETE FROM CLOUDINARY 
+
+const deleteFromCloudinary = async (publicId) => {
+    try {
+
+        if (!publicId) return null;
+        cloudinary.config({
+            cloud_name: process.env.CLOUD_NAME,
+            api_key: process.env.API_KEY,
+            api_secret: process.env.API_SECRET,
+        });
+
+        const result = await cloudinary.uploader.destroy(publicId);
+        console.log(result);
+        return result;
+    } catch (error) {
+        console.log("Cloudinary delete error:", error);
+        throw error;
     }
 };
 
 
-export { uploadOnCloudinary }
+export { uploadOnCloudinary, deleteFromCloudinary }

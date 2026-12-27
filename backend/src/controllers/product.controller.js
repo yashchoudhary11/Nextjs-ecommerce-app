@@ -1,23 +1,20 @@
 import { Product } from "../models/product.model.js"
-import { uploadOnCloudinary } from "../services/cloudinary.service.js";
+import { deleteFromCloudinary, uploadOnCloudinary } from "../services/cloudinary.service.js";
 import fs from "fs"
-import path from "path"
 
 
 // controller for add product data
 export const addProductData = async (req, res) => {
   try {
     const bodyData = req.body;
-  
 
-  
 
     if (!req.file) {
       return res.status(400).json({ message: "Image is required" });
     }
 
     //  upload to cloudinary
-    const imageUrl = await uploadOnCloudinary(
+    const image = await uploadOnCloudinary(
       "ecommerce/products",
       req.file.path
     );
@@ -25,10 +22,13 @@ export const addProductData = async (req, res) => {
 
 
     //  add image url
-    bodyData.thumbnail = imageUrl;
+    bodyData.thumbnail = {
+      publicId: image.public_id,
+      secureUrl: image.secure_url,
+    };
 
     //  delete local file
-    if (imageUrl) {
+    if (image) {
 
       fs.unlinkSync(req.file.path);
     }
@@ -109,7 +109,7 @@ export const getProductData = async (req, res) => {
 
     }
 
-    let totalPage = Math.ceil(await Product.countDocuments(query) / limit);
+    let totalPage = Math.ceil((await Product.countDocuments(query)) / limit);
 
     const products = await Product.find(query).sort(sortOptions)
       .limit(limit)
@@ -147,19 +147,22 @@ export const updateProductData = async (req, res) => {
 
     // UPLOAD IMAGE ON CLOUDINARY 
     if (req.file) {
-      const imageUrl = await uploadOnCloudinary(
+      const image = await uploadOnCloudinary(
         "ecommerce/products",
         req.file.path
       );
 
-      updateData.thumbnail = imageUrl;
+      updateData.thumbnail = {
+        publicId: image.public_id,
+        secureUrl: image.secure_url
+      }
 
-      if (!imageUrl) {
+      if (!image) {
         return res.status(500).json({ message: "Image upload failed" });
-      } 
+      }
 
       // UNLINK IMAGE 
-      if (imageUrl) {
+      if (image) {
         fs.unlinkSync(req.file.path);
       }
     }
@@ -248,16 +251,27 @@ export const addReview = async (req, res) => {
 }
 // controller for delete product data by productId
 export const deleteProductData = async (req, res) => {
-
   try {
     const productId = req.params.productId;
-    const productData = await Product.findByIdAndDelete(productId)
-    if (!productData) return res.status(404).json({ message: "Product Not Found" })
-    res.status(200).json({ message: "Product deleted." })
+
+    const product = await Product.findById(productId);
+
+    if (!product) {
+      return res.status(404).json({ message: "Product Not Found" });
+    }
+
+    // DELETE PRODUCT THUMBNAIL
+    if (product.thumbnail?.publicId) {
+      await deleteFromCloudinary(product.thumbnail.publicId);
+    }
+
+    // DELETE PRODUCT
+    await Product.findByIdAndDelete(productId);
+
+    return res.status(200).json({ message: "Product deleted." });
 
   } catch (error) {
-    res.status(500).json({ message: error.message })
-    console.log(error)
+    console.log(error);
+    return res.status(500).json({ message: error.message });
   }
-}
-
+};

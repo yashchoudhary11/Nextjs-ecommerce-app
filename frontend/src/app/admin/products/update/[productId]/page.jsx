@@ -26,13 +26,15 @@ export default function UpdateProductForm() {
 
   const [formData, setFormData] = useState({
     title: "",
-    thumbnail: null,
+    thumbnail: {
+      secureUrl: product?.thumbnail?.secureUrl || "",
+    },
     brand: "",
     price: "",
     category: "",
     color: "",
     stock: "",
-   
+
     description: "",
     specifications: [],
   });
@@ -43,20 +45,22 @@ export default function UpdateProductForm() {
     if (product) {
       setFormData({
         title: product?.title || "",
-        thumbnail: null,
+        thumbnail: {
+          secureUrl: product?.thumbnail?.secureUrl || "",
+        },
         brand: product?.brand || "",
         price: product?.price ?? "",
         category: product?.category?.slug || product?.category || "",
         color: product?.color || "",
         stock: product?.stock ?? "",
-      
+
         description: product?.description || "",
         specifications: Array.isArray(product?.specifications)
           ? product.specifications
           : [],
       });
 
-      setThumbnailPreview(product?.thumbnail || null);
+      setThumbnailPreview(product?.thumbnail?.secureUrl || null);
     }
   }, [product]);
 
@@ -117,8 +121,10 @@ export default function UpdateProductForm() {
 
     data.append("specifications", JSON.stringify(formData.specifications));
 
-    if (formData.thumbnail) {
+    if (formData.thumbnail instanceof File) {
       data.append("thumbnail", formData.thumbnail);
+    } else if (formData.thumbnail?.secureUrl) {
+      data.append("thumbnailSecureUrl", formData.thumbnail.secureUrl);
     }
 
     if (isEditMode) {
@@ -127,9 +133,9 @@ export default function UpdateProductForm() {
         {
           onSuccess: () => {
             toast.add({
-            title: "Product updated successfully.",
-            type: "success",
-          })
+              title: "Product updated successfully.",
+              type: "success",
+            });
             router.push("/admin/products");
           },
         },
@@ -140,7 +146,7 @@ export default function UpdateProductForm() {
           toast.add({
             title: "Product added successfully.",
             type: "success",
-          })
+          });
           router.push("/admin/products");
         },
       });
@@ -283,8 +289,6 @@ export default function UpdateProductForm() {
                   className="w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 outline-none transition focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10"
                 />
               </div>
-
-              
             </div>
 
             {/* Specifications Section */}
@@ -369,4 +373,3 @@ export default function UpdateProductForm() {
     </div>
   );
 }
-

@@ -1,8 +1,9 @@
-"use client";;
-import { useState } from "react";
+"use client";
+import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
 import { useAddCategory, useUpdateCategory } from "@/hooks/useCategoryAction";
+// import { useSingleCategory } from "@/hooks/useCategory"; // agar available ho to use karein
 
 export default function UpdateCategoryForm() {
   const params = useParams();
@@ -15,12 +16,29 @@ export default function UpdateCategoryForm() {
   const { mutate: updateCategoryMutate, isPending: updateCategoryPending } =
     useUpdateCategory();
 
+  // const { data: category } = useSingleCategory(categoryId, isEditMode);
+  const category = null;
+
   const [formData, setFormData] = useState({
     title: "",
-    thumbnail: null,
+    thumbnail: {
+      secureUrl: category?.thumbnail?.secureUrl || "",
+    },
   });
 
   const [thumbnailPreview, setThumbnailPreview] = useState(null);
+
+  useEffect(() => {
+    if (category) {
+      setFormData({
+        title: category?.title || "",
+        thumbnail: {
+          secureUrl: category?.thumbnail?.secureUrl || "",
+        },
+      });
+      setThumbnailPreview(category?.thumbnail?.secureUrl || null);
+    }
+  }, [category]);
 
   const handleInputChange = (e) => {
     const { name, value, type } = e.target;
@@ -54,16 +72,17 @@ export default function UpdateCategoryForm() {
       }
     });
 
-    if (formData.thumbnail) {
+    if (formData.thumbnail instanceof File) {
       data.append("thumbnail", formData.thumbnail);
+    } else if (formData.thumbnail?.secureUrl) {
+      data.append("thumbnailSecureUrl", formData.thumbnail.secureUrl);
     }
 
     if (isEditMode) {
       updateCategoryMutate(
-        { categoryId,  data },
+        { categoryId, data },
         {
           onSuccess: () => {
-            // console.log(categoryId, data);
             toast.add({
               title: "Category updated successfully.",
               type: "success",
@@ -94,64 +113,62 @@ export default function UpdateCategoryForm() {
           {isEditMode ? "Update Category" : "Add New Category"}
         </h1>
 
-       
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Title */}
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-neutral-800">
-                Category Title *
-              </label>
-              <input
-                type="text"
-                name="title"
-                value={formData.title}
-                onChange={handleInputChange}
-                required
-                className="w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 outline-none transition focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10"
-              />
-            </div>
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Title */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-neutral-800">
+              Category Title *
+            </label>
+            <input
+              type="text"
+              name="title"
+              value={formData.title}
+              onChange={handleInputChange}
+              required
+              className="w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 outline-none transition focus:border-neutral-900 focus:ring-2 focus:ring-neutral-900/10"
+            />
+          </div>
 
-            {/* Thumbnail Upload & Preview */}
-            <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-neutral-800">
-                Thumbnail Image *
-              </label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageChange}
-                required={!isEditMode}
-                className="w-full cursor-pointer rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-2 text-sm text-neutral-700 file:mr-3 file:rounded-md file:border-0 file:bg-neutral-900 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white hover:file:bg-neutral-800"
-              />
+          {/* Thumbnail Upload & Preview */}
+          <div className="flex flex-col gap-2">
+            <label className="text-sm font-medium text-neutral-800">
+              Thumbnail Image *
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleImageChange}
+              required={!isEditMode}
+              className="w-full cursor-pointer rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-2 text-sm text-neutral-700 file:mr-3 file:rounded-md file:border-0 file:bg-neutral-900 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white hover:file:bg-neutral-800"
+            />
 
-              {thumbnailPreview && (
-                <div className="mt-2 overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50 p-2">
-                  <img
-                    src={thumbnailPreview}
-                    alt="preview"
-                    className="max-h-52 w-full rounded-md object-contain"
-                  />
-                </div>
-              )}
-            </div>
+            {thumbnailPreview && (
+              <div className="mt-2 overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50 p-2">
+                <img
+                  src={thumbnailPreview}
+                  alt="preview"
+                  className="max-h-52 w-full rounded-md object-contain"
+                />
+              </div>
+            )}
+          </div>
 
-            {/* Submit Button */}
-            <div className="pt-2">
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full rounded-lg bg-neutral-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60">
-                {isSubmitting
-                  ? isEditMode
-                    ? "Updating Category..."
-                    : "Adding Category..."
-                  : isEditMode
-                    ? "Update Category"
-                    : "Add Category"}
-              </button>
-            </div>
-          </form>
-       
+          {/* Submit Button */}
+          <div className="pt-2">
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full rounded-lg bg-neutral-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60">
+              {isSubmitting
+                ? isEditMode
+                  ? "Updating Category..."
+                  : "Adding Category..."
+                : isEditMode
+                  ? "Update Category"
+                  : "Add Category"}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );
