@@ -46,7 +46,7 @@ export function AdminProductTable({
                   <Image
                     width={500}
                     height={500}
-                    src={product?.thumbnail}
+                    src={product?.thumbnail?.secureUrl}
                     alt="img"
                     className="w-7.5 h-7.5 rounded-[10px]"
                   />

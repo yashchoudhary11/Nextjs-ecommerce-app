@@ -76,14 +76,10 @@ export default function Cart() {
         <LoadingScreen></LoadingScreen>
       ) : !cartItem || cartItem?.length === 0 ? (
         <div className="flex flex-col w-full h-screen justify-center items-center">
-          <div className="flex flex-col items-center justify-center bg-white rounded-full p-[30px] sm:p-[50px] shadow-[0px_0px_10px_#b1b1b100]">
-            <BrushCleaning
-              className="w-[30px] sm:w-auto"
-              size={30}></BrushCleaning>
-            <span className="text-foreground  text-[1rem]  font-semibold">
-              Cart is empty
-            </span>
-          </div>
+         <BrushCleaning className="w-[30px] text-primary " size={30}></BrushCleaning>
+          <span className="text-primary  text-[1rem]  font-semibold">
+            Cart is empty
+          </span>
         </div>
       ) : (
         <div>
@@ -95,7 +91,7 @@ export default function Cart() {
                   id={item?._id}
                   productId={item?.product?._id}
                   title={item?.product?.title}
-                  src={item?.product?.thumbnail}
+                  src={item?.product?.thumbnail?.secureUrl}
                   price={item?.product?.price}
                   quantity={item?.quantity}
                   handleDecrease={handleDecreaseCartQuantity}

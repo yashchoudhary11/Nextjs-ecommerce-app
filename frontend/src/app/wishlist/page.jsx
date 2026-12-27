@@ -31,7 +31,7 @@ export default function Wishlist() {
     return <LoadingScreen></LoadingScreen>;
   }
 
-  console.log(wishlistItem);
+  // console.log(wishlistItem);
 
   return (
     <div>
@@ -42,12 +42,10 @@ export default function Wishlist() {
         <LoadingScreen></LoadingScreen>
       ) : !wishlistItem || wishlistItem?.length === 0 ? (
         <div className="flex flex-col w-full h-screen justify-center items-center">
-          <div className="flex flex-col items-center justify-center bg-white rounded-full p-[30px] sm:p-[50px] shadow-[0px_0px_10px_#b1b1b100]">
-            <BrushCleaning className=" " size={30}></BrushCleaning>
-            <span className="text-foreground  text-[1rem]  font-semibold">
-              Wishlist is empty
-            </span>
-          </div>
+         <BrushCleaning className="w-[30px] text-primary " size={30}></BrushCleaning>
+          <span className="text-primary  text-[1rem]  font-semibold">
+            Wishlist is empty
+          </span>
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 sm:gap-3 p-2 pt-20">
@@ -57,7 +55,7 @@ export default function Wishlist() {
                 key={item._id}
                 id={item._id}
                 title={item.title}
-                thumbnail={item?.thumbnail}
+                thumbnail={item?.thumbnail?.secureUrl}
                 brand={item?.brand}
                 description={
                   item?.description?.length > 40

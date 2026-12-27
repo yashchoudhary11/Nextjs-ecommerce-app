@@ -13,7 +13,13 @@ const ProductSchema = new mongoose.Schema({
 
     },
     thumbnail: {
-        type: String,
+        publicId: {
+            type: String
+        },
+        secureUrl: {
+
+            type: String
+        }
 
     },
 
@@ -55,7 +61,7 @@ const ProductSchema = new mongoose.Schema({
     },
     rating: {
         type: Number,
-       
+
         trim: true
 
     },

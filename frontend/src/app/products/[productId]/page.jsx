@@ -108,7 +108,7 @@ export default function ViewProduct() {
         <div className="flex flex-wrap gap-5 p-5 py-20 bg-white text-secondary-foreground">
           <div className="relative flex flex-col max-w-100 w-full h-auto gap-2.5">
             <Image
-              src={product?.thumbnail}
+              src={product?.thumbnail?.secureUrl}
               width={500}
               height={500}
               alt={product?._id || "product image"}

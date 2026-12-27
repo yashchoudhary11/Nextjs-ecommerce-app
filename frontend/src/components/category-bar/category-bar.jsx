@@ -16,7 +16,7 @@ export default function CategoryBar() {
             className="flex flex-col items-center gap-1">
             <div className="w-15 h-15 rounded-full overflow-hidden">
               <Image
-                src={category?.thumbnail}
+                src={category?.thumbnail?.secureUrl}
                 width={500}
                 height={500}
                 alt={category?._id}

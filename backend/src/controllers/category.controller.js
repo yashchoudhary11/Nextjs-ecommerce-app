@@ -1,5 +1,5 @@
 import { Category } from "../models/category.model.js";
-import { uploadOnCloudinary } from "../services/cloudinary.service.js"
+import { deleteFromCloudinary, uploadOnCloudinary } from "../services/cloudinary.service.js"
 import fs from "fs";
 
 // controller for add category 
@@ -7,14 +7,12 @@ export const postCategory = async (req, res) => {
     try {
         const bodyData = req.body;
 
-
-
         if (!req.file) {
             return res.status(400).json({ message: "Image is required" });
         }
 
         //  upload to cloudinary
-        const imageUrl = await uploadOnCloudinary(
+        const image = await uploadOnCloudinary(
             "ecommerce/categories",
             req.file.path
         );
@@ -24,10 +22,13 @@ export const postCategory = async (req, res) => {
         // console.log("IMAGE URL:", imageUrl);
         // console.log(bodyData);
         //  add image url
-        bodyData.thumbnail = imageUrl;
+        bodyData.thumbnail = {
+            publicId: image.public_id,
+            secureUrl: image.secure_url,
+        };
 
         //  delete local file
-        if (imageUrl) {
+        if (image) {
 
             fs.unlinkSync(req.file.path);
         }
@@ -61,19 +62,22 @@ export const updateCategory = async (req, res) => {
 
         if (req.file) {
             // Cloudinary upload
-            const imageUrl = await uploadOnCloudinary(
+            const image = await uploadOnCloudinary(
                 "ecommerce/categories",
                 req.file.path
             );
 
-            if (!imageUrl) {
+            if (!image) {
                 return res.status(500).json({ message: "Image upload failed" });
             }
 
-            updateData.thumbnail = imageUrl;
+            updateData.thumbnail = {
+                publicId: image.public_id,
+                secureUrl: image.secure_url
+            }
 
 
-            if (imageUrl) {
+            if (image) {
                 fs.unlinkSync(req.file.path);
             }
         }
@@ -102,12 +106,22 @@ export const updateCategory = async (req, res) => {
 export const deleteCategory = async (req, res) => {
     try {
 
-        const categoryData = await Category.findByIdAndDelete(req.params.categoryId)
-        if (!categoryData) return res.status(404).json({ message: "Category Not Found" })
-        res.status(200).json({ message: "Category deleted." })
+        const category = await Category.findById(req.params.categoryId)
+
+        if (!category) return res.status(404).json({ message: "Category Not Found" })
+
+        // DELETE CATEGORY IMAGE 
+        if (category?.thumbnail?.publicId) {
+            await deleteFromCloudinary(category?.thumbnail?.publicId)
+
+        }
+        // DELETE CATEGORY 
+        await Category.findByIdAndDelete(req.params.categoryId)
+
+        return res.status(200).json({ message: "Category deleted." })
     } catch (error) {
-        res.status(500).json({ message: error.message })
         console.log(error)
+        res.status(500).json({ message: error.message })
     }
 
 }

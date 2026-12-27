@@ -36,10 +36,10 @@ export function AdminCategoryTable({
       <TableBody>
         {data?.map((category) => {
           const isValidSrc =
-            typeof category?.thumbnail === "string" &&
-            (category.thumbnail.startsWith("http://") ||
-              category.thumbnail.startsWith("https://") ||
-              category.thumbnail.startsWith("/"));
+            typeof category?.thumbnail?.secureUrl === "string" &&
+            (category.thumbnail?.secureUrl.startsWith("http://") ||
+              category.thumbnail?.secureUrl.startsWith("https://") ||
+              category.thumbnail?.secureUrl.startsWith("/"));
           return (
             <TableRow key={category?._id}>
               <TableCell className="font-medium">
@@ -49,7 +49,7 @@ export function AdminCategoryTable({
                     <Image
                       width={500}
                       height={500}
-                      src={category?.thumbnail}
+                      src={category?.thumbnail?.secureUrl}
                       alt="img"
                       className="w-7.5 h-7.5 rounded-[10px]"
                     />

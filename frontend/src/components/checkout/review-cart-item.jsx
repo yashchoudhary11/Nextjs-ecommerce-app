@@ -30,7 +30,7 @@ export function ReviewCartItem({ cartItem }) {
               return (
                 <div key={item?._id} className="flex gap-5 w-full text-[12px] sm:text-[14px] bg-muted/10 rounded-[10px] p-2.5">
                   <Image
-                    src={item?.product?.thumbnail}
+                    src={item?.product?.thumbnail?.secureUrl}
                     width={500}
                     height={500}
                     alt={item?.product?._id}

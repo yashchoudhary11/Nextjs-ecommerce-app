@@ -6,7 +6,7 @@ const categorySchema = new mongoose.Schema({
         trim: true,
         required: true,
         unique: true,
-        set: v => v.charAt(0).toUpperCase() + v.slice(1).toLowerCase(),uppercase: true,
+        set: v => v.charAt(0).toUpperCase() + v.slice(1).toLowerCase(), uppercase: true,
     },
     slug: {
         type: String,
@@ -15,7 +15,12 @@ const categorySchema = new mongoose.Schema({
         unique: true
     },
     thumbnail: {
-        type: String
+        publicId: {
+            type: String
+        },
+        secureUrl: {
+            type: String
+        }
     }
 }, { timestamps: true });
 

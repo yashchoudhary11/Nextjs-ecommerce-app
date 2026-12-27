@@ -155,7 +155,7 @@ export default function OrderSummary() {
                 <Image
                   width={500}
                   height={500}
-                  src={items[0]?.thumbnail}
+                  src={items[0]?.thumbnail?.secureUrl}
                   alt={items[0]?._id || "item-image"}
                   className="w-12.5 h-12.5 bg-white"
                 />
