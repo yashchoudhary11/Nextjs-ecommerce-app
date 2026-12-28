@@ -10,6 +10,7 @@ export const useCategory = () => {
       return res?.data;
     },
     staleTime: 5*60*1000,
+    refetchOnWindowFocus: false
     
   });
 };

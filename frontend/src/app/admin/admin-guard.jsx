@@ -9,21 +9,24 @@ import LoadingScreen from "@/components/loader/loading-screen";
 export default function AdminGuard({ children }) {
   const router = useRouter();
   const { data: user, isPending: isUserPending, isFetching } = useUser();
-  
+
   useEffect(() => {
     if (!isUserPending && !isFetching && !user) {
       router.replace("/auth/login");
     }
   }, [user, isUserPending, isFetching, router]);
-  
-  if (isUserPending || isFetching || !user) {
+
+  if (isUserPending && !user) {
     return <LoadingScreen />;
+  }
+
+  if (!user) {
+    return null;
   }
 
   if (user.role !== "admin") {
     return <AccessDenied />;
   }
 
-  
   return <>{children}</>;
 }
