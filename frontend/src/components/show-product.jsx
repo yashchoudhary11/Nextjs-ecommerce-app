@@ -40,7 +40,7 @@ export function ShowProduct({ initialData }) {
       {isPending ? (
         <LoadingScreen />
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 sm:gap-3 p-2 pt-30">
+        <div className="grid items-stretch grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 sm:gap-3 p-2 pt-30">
           {data?.products?.map((product) => {
             return (
               <ProductCard

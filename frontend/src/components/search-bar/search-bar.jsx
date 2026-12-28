@@ -24,7 +24,7 @@ export function SearchBar() {
       <Input
         type="search"
         placeholder="Search..."
-        className="bg-white p-2.5"
+        className="bg-white p-2.5 text-secondary-foreground"
         onChange={(e) => {
           setQuery(e.target.value);
         }}

@@ -66,7 +66,7 @@ export function ProductCard({ id, title, description,brand, thumbnail, price }) 
         width={500}
         height={500}
         loading="eager"
-        className="w-full h-auto"
+        className="w-full h-auto aspect-[4/5]"
       />
       <div className="px-2">
         <span className="uppercase text-zinc-400 font-semibold text-[12px]">{brand}</span>
